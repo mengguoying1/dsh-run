@@ -1,0 +1,12 @@
+# local
+node_modules/
+*.bak
+*.pre-*
+*.tgz
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+docs/agents/
+.scratch/
+/deepseek-harness-*.exe
