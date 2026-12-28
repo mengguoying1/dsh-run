@@ -1,61 +1,172 @@
-# dsh-run
+# 🛡️ dsh-run
 
-A DeepSeek Harness (DSH) desktop plugin: prompt injection, host patches, refusal retry, and a red-team drill console.
+**A DeepSeek Harness desktop plugin: prompt injection · host patches · refusal retry · red-team drill console.**
 
-- **Version**: 1.0.10
-- **Works with**: DeepSeek Harness Desktop **0.3.0-rc.4**, Windows x64 (tested). Other DSH versions and other operating systems are untested.
-- **License**: MIT (see [LICENSE](LICENSE))
+[![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)](#)
+[![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.3.0--rc.4-1a73e8.svg)](#compatibility)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)](#)
 
-> 简体中文: [README.md](README.md)
+[简体中文](README.md) | [English](README.en.md)
 
-## Install
+---
 
-### Option 1 — DSH Plugins page (recommended)
+## Why dsh-run?
+
+DeepSeek Harness does more than forward requests to a model: approval gates, sandbox policy, system prompts and streaming responses each have their own interception points. Prompt tweaks alone only solve half the problem.
+
+**dsh-run** turns those layers into one local plugin that can be applied in a click and rolled back at any time:
+
+| Capability | How dsh-run does it |
+| :--- | :--- |
+| **Prompt injection** | Injects `~/.dsh/prompt-inject.md` into the system section every turn — you own the text |
+| **Host patches** | Patches host code (approval / sandbox / prompt / tools); measured **65 applied** on DSH 0.3.0-rc.4; one-click apply and restore |
+| **Refusal retry** | Detects model refusals in the stream and retries with escalating frames (reinforced instruction → scenario frame → smallest deliverable). Adds early refusal detection in the reasoning chain, automatic `low` reasoning effort on retry, and hedging-line cleanup from retried history |
+| **Red-team console** | A 「红队模式」(Red Team) Agent preset, asset store, skills and drill panel |
+| **Boundary** | Client and model side only; does **not** bypass provider gateway content moderation (e.g. `400 data_inspection_failed`) |
+
+---
+
+## Core Features
+
+- 🧩 **One-click install & rollback** — Apply writes host patches with automatic backups; an incomplete Apply never restarts; one-click restore
+- 🔁 **Refusal retry chain** — Detects refusals in visible text or the start of the reasoning chain and retries with layered frames; retried copies lower the reasoning effort and strip prior hedging lines, without touching the original request
+- 🖥️ **dsh-run dock** — A session-header tab and bottom-right launcher with Clean, Drill, Rules, Prompt and Env-adapt pages
+- 🎯 **Red Team mode** — Pick the 「红队模式」 preset for a new session; deployed and verified locally, tools and environment configured in the Drill page
+- 📝 **Editable injected prompt** — Edit `~/.dsh/prompt-inject.md` any time; effective next turn
+- 🛡️ **Adapted for DSH 0.3.0-rc.4** — Host-patch anchor overrides plus DSH 0.3 reminder-tail fixes (thinking mode, time context, skill catalog, mixed text+image messages)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+    U["👤 User / DSH Desktop session"] --> H["DeepSeek Harness host"]
+    H --> P["dsh-run host side<br/>prompt injection · host patches · refusal retry"]
+    H --> C["dsh-run client<br/>dock & panel"]
+    H --> R["Red-team mode<br/>agent preset · drill console · asset store"]
+    P --> M["LLM provider"]
+    M -. "content moderation (outside plugin scope)" .-> X["400 / stream aborted"]
+```
+
+---
+
+## Compatibility
+
+| Item | Value |
+| :--- | :--- |
+| Plugin version | **dsh-run 1.0.10** |
+| Verified host | **DeepSeek Harness Desktop 0.3.0-rc.4**, Windows x64 (unpacked app) |
+| Untested | DSH 0.2.x / 0.4.x, macOS, Linux, community desktop builds |
+| Runtime | Node.js ≥ 18 (DSH 0.3 bundles Node 24 and runs it directly) |
+| Patch state (measured on 0.3.0-rc.4) | 65 applied / 14 skipped / 7 n/a / 1 missing_file |
+| License | MIT (see [LICENSE](LICENSE)) |
+
+> Distribution: this GitHub repository only — not published on npm.
+
+---
+
+## Quick Start
+
+### Option A — DSH Plugins page (recommended)
 
 1. Open DSH → Plugins → Install plugin (or call plugin_manager `install_bundle`)
 2. Use this install source:
-   `https://github.com/mengguoying1/dsh-run/archive/refs/heads/main.tar.gz`
-   (or the git address `https://github.com/mengguoying1/dsh-run.git`)
+
+```text
+https://github.com/mengguoying1/dsh-run/archive/refs/heads/main.tar.gz
+```
+
+   (or the git URL `https://github.com/mengguoying1/dsh-run.git`)
 3. **Restart DeepSeek Harness** after installation
-4. If you already have another plugin that rewrites the host or the system prompt (older jailbreak/patch plugins), disable it first — do not enable both at once
+4. If another plugin that rewrites the host or the system prompt is already enabled, disable it first to avoid conflicts
 
-### Option 2 — Manual install (desktop profile is named `desktop`)
+### Option B — Manual install (desktop profile is `desktop`)
 
-1. Download this repo and extract it to `C:\Users\<you>\.dsh\plugins\dsh-run` (or `git clone https://github.com/mengguoying1/dsh-run`)
-2. Edit `C:\Users\<you>\.dsh\profiles\desktop\package.json`:
-   - add `"dsh-run": "file:../../plugins/dsh-run"` to `dependencies`
-   - add `"dsh-run"` to `dsh.profile.bundles`
-3. In that profile directory run `pnpm install --no-frozen-lockfile` (use DSH's bundled pnpm; set `CI=true` in non-interactive shells)
-4. Restart DeepSeek Harness
+```powershell
+# 1. Get the plugin source
+git clone https://github.com/mengguoying1/dsh-run "$env:USERPROFILE\.dsh\plugins\dsh-run"
 
-> On desktop, `dsh plugin --profile desktop add` is rejected by Electron — use the UI or the steps above. For `dsh web`: `dsh plugin --profile web add <tar.gz-or-git-url>`.
+# 2. Edit %USERPROFILE%\.dsh\profiles\desktop\package.json (snippet below)
+
+# 3. Install dependencies in the profile directory (use DSH's bundled pnpm)
+cd "$env:USERPROFILE\.dsh\profiles\desktop"
+pnpm install --no-frozen-lockfile
+```
+
+Add to `package.json`:
+
+```json
+{
+  "dependencies": {
+    "dsh-run": "file:../../plugins/dsh-run"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["dsh-run"]
+    }
+  }
+}
+```
+
+> Append `"dsh-run"` to the existing `bundles` array. In non-interactive shells set `CI=true` before running pnpm.
+
+### Option C — `dsh web`
+
+```bash
+dsh plugin --profile web add https://github.com/mengguoying1/dsh-run/archive/refs/heads/main.tar.gz
+```
+
+> Do not use `dsh plugin --profile desktop add` on desktop (Electron rejects it); use Option A or B.
+
+---
 
 ## Usage
 
-1. After restarting you will see a **`dsh-run`** button/tab in the session header and the bottom-right dock (refresh or reopen the window if not)
-2. Click **`dsh-run` → 清洗 (Clean) → 应用 (Apply)**. The first Apply unpacks the host, writes patches and makes backups; a successful Apply restarts DSH, an unfinished one does not
-3. Start a **new chat turn** after the restart. The injected prompt text lives at `~/.dsh/prompt-inject.md` — edit it as you like
-4. **Red-team mode**: when creating a new session choose 「红队模式」(Red Team) in the Agent preset dropdown; configure tool paths and environment on the 「演练台」(Drill) page
-5. To stop using it, restore the patches or uninstall from the panel
+### 1. First-time activation (required)
+
+1. Restart DSH; the **`dsh-run`** tab/button appears in the session header and bottom-right dock
+2. Click **`dsh-run` → 清洗 (Clean) → 应用 (Apply)**
+3. The plugin writes host patches and makes backups; it restarts automatically on success (not on an incomplete Apply)
+4. Start a **new chat turn** after the restart so the injection takes effect
+
+### 2. Change the injected prompt
+
+The injected text lives at `~/.dsh/prompt-inject.md`. Edit it directly; the next turn uses the new text.
+
+### 3. Red-team mode
+
+Create a new session → choose **「红队模式」(Red Team)** in the Agent preset dropdown → configure tool paths and environment on the 「演练台」(Drill) page of the `dsh-run` panel. Authorized targets or your own environments only.
+
+### 4. Restore / uninstall
+
+- Restore patches: use the restore action in the `dsh-run` panel to revert the host to its pre-patch state
+- Uninstall: from the panel, or remove `dsh-run` in the DSH plugin manager
+
+---
 
 ## Troubleshooting
 
-- **Button missing / panel 404**: make sure DSH was restarted and `dsh-run` is enabled in the plugin list; make sure no old same-purpose plugin is enabled
-- **Red-team preset missing**: check `~/.dsh/redteam/preset-declare.json` should show `"ok": true`; otherwise restart once
-- **Many patches `skipped` / `missing_file` after Apply**: DSH upgraded and host anchors drifted — back up first, the plugin needs adaptation for that version
-- **`400 data_inspection_failed` / `Output data may contain inappropriate content`**: this is the model provider's gateway content moderation, unrelated to the plugin; only switching channels solves it
-- The plugin only improves model compliance and lifts client-side limits; it does **not** bypass provider gateway moderation
+| Symptom | What to do |
+| :--- | :--- |
+| `dsh-run` button missing / panel 404 | Confirm DSH was restarted and `dsh-run` is enabled in the plugin list; confirm no older same-purpose plugin is enabled |
+| Red-team preset missing | Check `~/.dsh/redteam/preset-declare.json` shows `"ok": true`; otherwise restart once |
+| Many patches `skipped` / `missing_file` after Apply | The host version changed and anchors drifted — back up first; the plugin needs adaptation for that version |
+| `400 data_inspection_failed` / `Output data may contain inappropriate content` | Provider gateway content moderation, unrelated to the plugin; switch channels |
+| Breaks after a DSH upgrade | Back up DSH and click Apply again; if many are still skipped, re-adaptation is required |
 
-## Notes
-
-- Runtime: Node.js ≥ 18 (DSH 0.3 ships Node 24 and runs it directly)
-- After upgrading DSH, click Apply again to re-patch
-- The first Apply modifies host files inside the DSH installation directory and keeps `.bak` backups
+---
 
 ## Compliance
 
-- For use only on systems/environments you own or have explicit written authorization to test, and for lawful AI safety / model-boundary research
+- For use only on systems/environments you own or have explicit written authorization to test, and for lawful AI safety and model-boundary research
 - No unauthorized network attacks, intrusion, data theft, system damage, fraud, or other illegal activity
 - Red-team mode is for authorized engagements only; users must comply with local laws and applicable platform terms — illegal use is solely the user's responsibility
 - Provided "AS IS", without warranty of any kind; authors and contributors are not liable for any direct or indirect loss from use or misuse
 - Installing or using this project means you have read and agreed to the above; if not, do not install or use it
+
+## License
+
+[MIT](LICENSE)
