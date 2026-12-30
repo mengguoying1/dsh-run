@@ -2,7 +2,7 @@
 
 **DeepSeek Harness 桌面端破甲插件：提示词注入 · 宿主补丁 · 拒答重试 · 红队演练台。**
 
-[![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](#)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.3.0--rc.4-1a73e8.svg)](#兼容性)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -59,7 +59,7 @@ flowchart TB
 
 | 项目 | 值 |
 | :--- | :--- |
-| 插件版本 | **dsh-run 1.0.10** |
+| 插件版本 | **dsh-run 1.0.11** |
 | 已验证宿主 | **DeepSeek Harness Desktop 0.3.0-rc.4**，Windows x64（app 解包运行） |
 | 未验证 | DSH 0.2.x / 0.4.x、macOS、Linux、社区桌面端 |
 | 运行环境 | Node.js ≥ 18（DSH 0.3 自带 Node 24，可直接运行） |

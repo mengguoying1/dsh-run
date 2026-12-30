@@ -1,7 +1,7 @@
 {
   "name": "dsh-run",
-  "version": "1.0.10",
-  "description": "dsh-run 1.0.10 — DeepSeek Harness 桌面端破甲插件：提示词注入、宿主补丁、拒答重试、红队演练台",
+  "version": "1.0.11",
+  "description": "dsh-run 1.0.11 — DeepSeek Harness 桌面端破甲插件：提示词注入、宿主补丁、拒答重试、红队演练台",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

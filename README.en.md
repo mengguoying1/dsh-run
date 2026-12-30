@@ -2,7 +2,7 @@
 
 **A DeepSeek Harness desktop plugin: prompt injection · host patches · refusal retry · red-team drill console.**
 
-[![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-1.0.11-blue.svg)](#)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.3.0--rc.4-1a73e8.svg)](#compatibility)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -59,7 +59,7 @@ flowchart TB
 
 | Item | Value |
 | :--- | :--- |
-| Plugin version | **dsh-run 1.0.10** |
+| Plugin version | **dsh-run 1.0.11** |
 | Verified host | **DeepSeek Harness Desktop 0.3.0-rc.4**, Windows x64 (unpacked app) |
 | Untested | DSH 0.2.x / 0.4.x, macOS, Linux, community desktop builds |
 | Runtime | Node.js ≥ 18 (DSH 0.3 bundles Node 24 and runs it directly) |

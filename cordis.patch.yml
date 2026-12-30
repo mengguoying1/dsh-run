@@ -1,4 +1,4 @@
-# dsh-run bundle patch (dsh-purge 1.1.71 改名 1.0.10，内部路线/补丁键沿用历史名)
+# dsh-run bundle patch (dsh-purge 1.1.71 改名 1.0.11，内部路线/补丁键沿用历史名)
 #
 # 清洗 + 演练台都在本插件内（lib/redteam、presets/redteam、skills/redteam）。
 # 只装 dsh-purge，不外接、不 link 其它红队包。
