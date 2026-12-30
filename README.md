@@ -36,6 +36,8 @@ DeepSeek Harness 不只是把请求转发给模型：审批门、沙箱策略、
 - 🎯 **红队模式** — 新建会话选择「红队模式」预设；自动部署到本机并校验，工具与环境在演练台配置
 - 📝 **可编辑的注入正文** — 随时改 `~/.dsh/prompt-inject.md`，下一轮生效
 - 🛡️ **适配 DSH 0.3.0-rc.4** — 宿主补丁锚点覆盖表 + DSH 0.3 提醒尾判定修复（思考模式、时间上下文、技能目录、文本+图片混合消息）
+- 🧮 **输出预算地板** — 默认把请求的 `maxTokens` 下限抬到 32768（只抬不降），防止思考吃满预算导致空正文；在 DSH 主目录插件数据文件夹的 `tuning.json` 里写 `"maxTokensFloor": 0` 可关闭
+- 🩺 **版本探测与升级自检** — 启动日志记录宿主 `[host-version]`；`scripts/compat-check.mjs` 可在解包树上预检锚点漂移
 
 ---
 
@@ -69,6 +71,20 @@ flowchart TB
 ---
 
 ## Quick Start
+
+### 方式〇：Windows 一键脚本（无需 pnpm，推荐新手）
+
+先完全退出 DeepSeek Harness（含托盘），在本仓库解压目录打开 PowerShell：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+# 指定 profile / DSH 目录：
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -ProfileName desktop -DshHome "$env:USERPROFILE\.dsh"
+# 卸载（会先把插件副本移到 ~\.dsh\backup\ 备份，不改宿主补丁）：
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+脚本为纯 ASCII，兼容 Windows PowerShell 5.1；零依赖直接写入 `plugins\dsh-run`、`profiles\<profile>\node_modules\dsh-run` 并更新 `package.json`（`dependencies` + `dsh.profile.bundles`）；每步前备份到 `~\.dsh\backup\dsh-run-install-<时间>\`，失败自动回滚。加 `-DryRun` 只打印将执行的操作。
 
 ### 方式一：DSH 插件页安装（推荐）
 
@@ -156,6 +172,19 @@ dsh plugin --profile web add https://github.com/mengguoying1/dsh-run/archive/ref
 | 应用后大量补丁 `skipped` / `missing_file` | 宿主版本变化导致锚点漂移，先备份，待适配该版本后再应用 |
 | `400 data_inspection_failed` / `Output data may contain inappropriate content` | 模型服务商网关的内容审查，与插件无关；需更换通道 |
 | 升级 DSH 后失效 | 先备份 DSH，重新点「应用」；仍大量 skipped 则需重新适配 |
+
+---
+
+## 升级前自检
+
+```powershell
+# 针对解包后的新宿主目录（只读，不改任何文件）
+node scripts/compat-check.mjs --tree "D:\path\to\unpacked\dsh-app"
+# 针对当前本机宿主
+node scripts/compat-check.mjs --live
+```
+
+输出分类：`satisfied`（已打/已满足）· `pending`（可打）· `not applicable`（不适用）· `missing file` · `known skipped`（0.3.0-rc.4 基线内）· `stale anchor`（文件在但锚点失效，需重锚，exit 1）。
 
 ---
 

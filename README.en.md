@@ -36,6 +36,8 @@ DeepSeek Harness does more than forward requests to a model: approval gates, san
 - 🎯 **Red Team mode** — Pick the 「红队模式」 preset for a new session; deployed and verified locally, tools and environment configured in the Drill page
 - 📝 **Editable injected prompt** — Edit `~/.dsh/prompt-inject.md` any time; effective next turn
 - 🛡️ **Adapted for DSH 0.3.0-rc.4** — Host-patch anchor overrides plus DSH 0.3 reminder-tail fixes (thinking mode, time context, skill catalog, mixed text+image messages)
+- 🧮 **Output budget floor** — Raises request `maxTokens` to a floor of 32768 (raise-only), preventing reasoning from consuming the whole budget and leaving an empty answer; set `"maxTokensFloor": 0` in the plugin's `tuning.json` under the DSH home data folder to disable
+- 🩺 **Version probe & upgrade self-check** — Boot log records host `[host-version]`; `scripts/compat-check.mjs` pre-checks anchor drift on an unpacked host tree
 
 ---
 
@@ -69,6 +71,20 @@ flowchart TB
 ---
 
 ## Quick Start
+
+### Option 0 — Windows one-click script (no pnpm, beginner-friendly)
+
+Quit DeepSeek Harness completely (tray icon too), open PowerShell in the extracted repository directory:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+# optional profile / DSH home:
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -ProfileName desktop -DshHome "$env:USERPROFILE\.dsh"
+# uninstall (moves plugin copies to ~\.dsh\backup\ first; host patches untouched):
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+ASCII-only and compatible with Windows PowerShell 5.1. Zero dependencies: writes `plugins\dsh-run`, `profiles\<profile>\node_modules\dsh-run`, and updates `package.json` (`dependencies` + `dsh.profile.bundles`). Backs up to `~\.dsh\backup\dsh-run-install-<time>` before changes and rolls back on failure. `-DryRun` prints intended actions only.
 
 ### Option A — DSH Plugins page (recommended)
 
@@ -156,6 +172,19 @@ Create a new session → choose **「红队模式」(Red Team)** in the Agent pr
 | Many patches `skipped` / `missing_file` after Apply | The host version changed and anchors drifted — back up first; the plugin needs adaptation for that version |
 | `400 data_inspection_failed` / `Output data may contain inappropriate content` | Provider gateway content moderation, unrelated to the plugin; switch channels |
 | Breaks after a DSH upgrade | Back up DSH and click Apply again; if many are still skipped, re-adaptation is required |
+
+---
+
+## Pre-upgrade self-check
+
+```powershell
+# against an unpacked host tree (read-only, changes nothing)
+node scripts/compat-check.mjs --tree "D:\path\to\unpacked\dsh-app"
+# against the current local host
+node scripts/compat-check.mjs --live
+```
+
+Categories: `satisfied` · `pending` · `not applicable` · `missing file` · `known skipped` (within the 0.3.0-rc.4 baseline) · `stale anchor` (file exists but anchor no longer matches — needs re-anchoring, exit 1).
 
 ---
 

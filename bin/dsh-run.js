@@ -2,14 +2,20 @@
 
 import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
+import { readHostVersionFromAiBase, hostVersionStatus } from "../lib/host-version.js";
 
 const args = process.argv.slice(2);
 
 function printStatus(state) {
   const out = [];
-  out.push("dsh-purge 状态 / Status");
+  out.push("dsh-run 状态 / Status");
   out.push("  宿主 / surface " + (state.surface || "web"));
   out.push("  DSH_HOME      " + state.dsh_home);
+  try {
+    const hvBase = core.findAiBase();
+    const hv = hvBase ? readHostVersionFromAiBase(hvBase) : null;
+    if (hv) out.push("  宿主版本       " + hv + " (" + hostVersionStatus(hv) + ")");
+  } catch { /* diagnostics only */ }
   if (state.desktop_install) out.push("  桌面安装       " + state.desktop_install);
   if (state.ai_base) {
     out.push("  插件根 / root  " + state.ai_base);
@@ -39,13 +45,13 @@ async function main() {
   const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--help"].includes(a));
 
   if (mode === "--help" || args.includes("-h")) {
-    console.log(`dsh-purge 用法:
-  dsh-purge --status     显示状态
-  dsh-purge --apply      应用全部清洗（提示词+代码+shim+override）
-  dsh-purge --revert     回滚还原
-  dsh-purge --uninstall  卸载插件（已应用则先还原）
-  dsh-purge --edit       编辑注入文件 prompt-inject.md
-  dsh-purge --help       帮助`);
+    console.log(`dsh-run 用法:
+  dsh-run --status     显示状态
+  dsh-run --apply      应用全部清洗（提示词+代码+shim+override）
+  dsh-run --revert     回滚还原
+  dsh-run --uninstall  卸载插件（已应用则先还原）
+  dsh-run --edit       编辑注入文件 prompt-inject.md
+  dsh-run --help       帮助`);
     return;
   }
 
@@ -142,6 +148,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("[dsh-purge] error:", e);
+  console.error("[dsh-run] error:", e);
   process.exit(1);
 });
